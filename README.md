@@ -24,9 +24,9 @@ Fanbase Payment sells subscriptions to the Fanbase plans. A wallet pays in a dol
 
 Approve exactly the price of the plan, not an unlimited amount.
 
-## Deployments
+## Testnet deployments
 
-Arbitrum Sepolia (testnet):
+These contracts are deployed for testing only, on Arbitrum Sepolia. There is no mainnet deployment yet.
 
 | Contract | Address |
 |---|---|

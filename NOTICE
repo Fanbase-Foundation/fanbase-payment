@@ -1,0 +1,10 @@
+Fanbase Payment
+Copyright (c) 2026 Fanbase
+
+The contract is Fanbase code. The payment straight to the collector, with prices and
+tokens set by the owner, follows Farcaster TierRegistry
+(https://github.com/farcasterxyz/contracts, MIT License). The rule of the term follows
+Unlock Protocol `_extendKey` (https://github.com/unlock-protocol/unlock, MIT License)
+and the ERC-5643 reference (https://github.com/cygaar/ERC5643, MIT License).
+
+It uses OpenZeppelin Contracts v4.8.3 (MIT License).

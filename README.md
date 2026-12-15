@@ -1,31 +1,40 @@
 # Fanbase Payment
 
-Payment for the Fanbase tariffs. A wallet pays for a plan in a dollar stablecoin and gets a key; the backend reads from the contract which plan the key has, whether it is paid for, and for which domain.
+Fanbase Payment sells subscriptions to the Fanbase plans. A wallet pays in a dollar stablecoin and gets a key, which shows its current plan, expiry and domain on chain.
+
+[`FanbasePayment`](contracts/FanbasePayment.sol) is the only contract. It is not upgradeable and holds no money: payments go straight from the buyer to the Fanbase wallet.
 
 ## Plans
 
 | Number | Plan | Price | Term |
 |---|---|---|---|
 | 0 | Free | $0 | 365 days |
-| 2 | Advanced, month | $39 | 30 days |
-| 3 | Enterprise, month | $59 | 30 days |
-| 5 | Advanced, year | $299 | 365 days |
-| 6 | Enterprise, year | $499 | 365 days |
-
-Numbers 1 and 4 (Professional in the first contract) are not sold.
+| 2 | Advanced, monthly | $39 | 30 days |
+| 3 | Enterprise, monthly | $59 | 30 days |
+| 5 | Advanced, annual | $299 | 365 days |
+| 6 | Enterprise, annual | $499 | 365 days |
 
 ## How it works
 
-- `subscribe(plan, token)` buys, renews or changes a plan in any accepted token. `pay()` renews the current plan and `changePlan(plan)` changes it, both in the token of the last payment; if that token is no longer accepted, use `subscribe` with another one.
-- The money goes from the caller straight to `collector`. The contract holds no money.
-- Days of the same tier are kept: the term is added to the expiry. This also works between the month and the year of one tier. A change of the tier costs the full price of the new plan, starts now, and the rest of the old plan is lost.
-- A wallet has one key, made at the first subscription. It always shows the current plan and domain, and `verifyHashKey` returns false once the term is over. The key is not a secret: it can be computed from the wallet address, so the backend must check the domain.
-- `getUserLastPayedTimestamp` is the start of the last paid term, so that adding `planToDeadline` gives the expiry. After an early renewal it is in the future. `userToExpiry` gives the expiry directly.
-- The owner is the Timelock. It sets prices (whole dollars), accepted tokens and the collector, for new payments only. It cannot change or take away a subscription. The contract is not upgradeable.
-- Accept only stablecoins worth one dollar and without a transfer fee. The number of decimals is read from the token when it is added.
-- There is no maximum price argument: the approval is the limit. Approve exactly the price, not an unlimited amount.
+- `subscribe` buys, renews or changes a plan in any accepted stablecoin. `pay` and `changePlan` do the same in the stablecoin of the last payment.
+- An early renewal keeps the remaining days, also between the monthly and the annual plan of one tier.
+- A change between Advanced and Enterprise starts at once at the full price, and the remaining days are lost.
+- Every wallet has one key. It is public, not a password: it is tied to the domain that the wallet registers.
+- The owner sets prices, accepted stablecoins and the receiving wallet for new payments. It cannot change or cancel a paid subscription.
+
+Approve exactly the price of the plan, not an unlimited amount.
+
+## Deployments
+
+Arbitrum Sepolia (testnet):
+
+| Contract | Address |
+|---|---|
+| FanbasePayment | [`0x32dF79aDAf37e76ae8300858951239A8B6729617`](https://sepolia.arbiscan.io/address/0x32dF79aDAf37e76ae8300858951239A8B6729617) |
 
 ## Build and test
+
+Requires [Foundry](https://book.getfoundry.sh).
 
 ```
 git submodule update --init --recursive
@@ -33,8 +42,6 @@ forge build
 forge test
 ```
 
-solc 0.8.18, optimizer 10000 runs.
-
 ## License
 
-MIT, see `LICENSE` and `NOTICE`.
+MIT, see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).

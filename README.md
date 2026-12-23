@@ -24,9 +24,23 @@ Fanbase Payment sells subscriptions to the Fanbase plans. A wallet pays in a dol
 
 Approve exactly the price of the plan, not an unlimited amount.
 
-## Testnet deployments
+## Deployments
 
-These contracts are deployed for testing only, on Arbitrum Sepolia. There is no mainnet deployment yet.
+Ethereum (1), Arbitrum One (42161), Optimism (10), Polygon (137) and Avalanche (43114) have the same addresses:
+
+| Contract | Address | Explorers |
+|---|---|---|
+| FanbasePayment | `0x04cfe034F33D236fc9e6aA17145F9A2Ba838a227` | [Ethereum](https://etherscan.io/address/0x04cfe034F33D236fc9e6aA17145F9A2Ba838a227) · [Arbitrum One](https://arbiscan.io/address/0x04cfe034F33D236fc9e6aA17145F9A2Ba838a227) · [Optimism](https://optimistic.etherscan.io/address/0x04cfe034F33D236fc9e6aA17145F9A2Ba838a227) · [Polygon](https://polygonscan.com/address/0x04cfe034F33D236fc9e6aA17145F9A2Ba838a227) · [Avalanche](https://snowscan.xyz/address/0x04cfe034F33D236fc9e6aA17145F9A2Ba838a227) |
+
+BNB Chain (56) has its own addresses. Do not use the ones above there:
+
+| Contract | Address |
+|---|---|
+| FanbasePayment | [`0xe4040b117D059d677Ba9aFAA2997873a0045b76B`](https://bscscan.com/address/0xe4040b117D059d677Ba9aFAA2997873a0045b76B) |
+
+### Testnet
+
+Arbitrum Sepolia (421614), for testing only:
 
 | Contract | Address |
 |---|---|

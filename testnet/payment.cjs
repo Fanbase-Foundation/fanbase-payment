@@ -1,11 +1,11 @@
-// Deploys the tariff payment on Arbitrum Sepolia and checks every function with real transactions.
+// Deploys the tariff payment on a testnet (CHAIN, see fanbase-nft-swap/testnet/lib.cjs) and checks every function with real transactions.
 //   node testnet/payment.cjs deploy
 //   node testnet/payment.cjs check
 //   node testnet/payment.cjs long     the end of 30 and 365 days; only on a local fork, it moves the time
-const { fs, path, ethers, provider, A, B, C, art, rows, start, rd, eth, row, eq, tx, no, deploy, stripped } = require("../../fanbase-nft-swap/testnet/lib.cjs");
+const { CHAIN, NAME, USDC, USDT, fs, path, ethers, provider, A, B, C, art, rows, start, rd, eth, row, eq, tx, no, deploy, stripped } = require("../../fanbase-nft-swap/testnet/lib.cjs");
 const S = path.resolve(__dirname, ".."), OUT = process.env.OUT || path.join(S, "deployments"), DAY = 86400n;
 const aP = art(path.join(S, "out/FanbasePayment.sol/FanbasePayment.json")), mock = (c) => art(path.join(S, `out/FanbasePayment.t.sol/${c}.json`));
-const USDC = "0x0ff861d14ee7D8bC6551a847A34FD6DBad5AdA21", USDT = "0xa842e2D97cDd0856241C431Ec0Af54cd62D94B20", Z = ethers.ZeroAddress, MAX = ethers.MaxUint256;
+const Z = ethers.ZeroAddress, MAX = ethers.MaxUint256;
 const erc20 = ["function mint(address,uint256)", "function approve(address,uint256)", "function transfer(address,uint256)", "function balanceOf(address) view returns(uint256)", "function allowance(address,address) view returns(uint256)"];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), con = (a, x) => new ethers.Contract(a, x.abi ?? x, provider);
 const time = async (r) => { for (let i = 0; ; i++) { const b = await provider.getBlock(r.blockNumber).catch(() => null); if (b) return BigInt(b.timestamp); if (i > 30) throw Error("no block"); await sleep(400); } };
@@ -13,14 +13,14 @@ const time = async (r) => { for (let i = 0; ; i++) { const b = await provider.ge
 const PLANS = { 0: ["Free", 0n, 365n, "free"], 2: ["Advanced, month", 39n, 30n, "advanced"], 3: ["Enterprise, month", 59n, 30n, "enterprise"], 5: ["Advanced, year", 299n, 365n, "advanced"], 6: ["Enterprise, year", 499n, 365n, "enterprise"] };
 
 async function doDeploy() {
-  const file = path.join(OUT, "421614-payment.json"); if (fs.existsSync(file)) throw Error("already deployed: " + file);
+  const file = path.join(OUT, NAME("-payment")); if (fs.existsSync(file)) throw Error("already deployed: " + file);
   const before = await provider.getBalance(A.address), r = await deploy(A, aP, [A.address, C, [USDC, USDT]]);
-  const d = { chainId: 421614, payment: r.contractAddress, owner: A.address, collector: C, tokens: [USDC, USDT], deployer: A.address, deployBlock: r.blockNumber, tx: r.hash, spentEth: ethers.formatEther(before - (await eth(A.address))), deployedAt: new Date().toISOString() };
+  const d = { chainId: CHAIN, payment: r.contractAddress, owner: A.address, collector: C, tokens: [USDC, USDT], deployer: A.address, deployBlock: r.blockNumber, tx: r.hash, spentEth: ethers.formatEther(before - (await eth(A.address))), deployedAt: new Date().toISOString() };
   fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(file, JSON.stringify(d, null, 2) + "\n"); console.log(d);
 }
 
 async function setup() {
-  const d = art(path.join(OUT, "421614-payment.json")); await start(); const P = con(d.payment, aP), key = (w) => ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(["uint256", "address", "address"], [421614, d.payment, w.address]));
+  const d = art(path.join(OUT, NAME("-payment"))); await start(); const P = con(d.payment, aP), key = (w) => ethers.keccak256(ethers.AbiCoder.defaultAbiCoder().encode(["uint256", "address", "address"], [CHAIN, d.payment, w.address]));
   const dec = { [USDC]: 6n, [USDT]: 18n }, price = Object.fromEntries(Object.entries(PLANS).map(([k, v]) => [k, v[1]])), users = {}; let collector = C;
   // one payment: money, term, plan, key and event are compared with our own account
   const buy = async (w, f, args, plan, token, what) => {
@@ -82,7 +82,7 @@ async function check() {
   const names = rows.map((i) => i.fn).join(" "); console.log("never named in the table:", aP.abi.filter((i) => i.type === "function" && !names.includes(i.name)).map((i) => i.name).join(", ") || "none"); console.log("ETH used:", ethers.formatEther(eth0 - (await eth(A.address)) - (await eth(B.address)))); save("check", d);
 }
 
-function save(kind, d) { const failed = rows.filter((i) => !i.ok).length; fs.writeFileSync(path.join(OUT, `421614-${kind}.json`), JSON.stringify({ date: new Date().toISOString(), payment: d.payment, passed: rows.length - failed, failed, rows }, null, 1) + "\n"); console.log(`passed ${rows.length - failed}, failed ${failed}`); process.exitCode = failed ? 1 : 0; }
+function save(kind, d) { const failed = rows.filter((i) => !i.ok).length; fs.writeFileSync(path.join(OUT, NAME(`-${kind}`)), JSON.stringify({ date: new Date().toISOString(), payment: d.payment, passed: rows.length - failed, failed, rows }, null, 1) + "\n"); console.log(`passed ${rows.length - failed}, failed ${failed}`); process.exitCode = failed ? 1 : 0; }
 
 async function long() {
   if (!/127\.0\.0\.1|localhost/.test(process.env.RPC_URL ?? "")) throw Error("only on a local fork");
